@@ -1,0 +1,12 @@
+CREATE TABLE users (
+  id VARCHAR(255) PRIMARY KEY,
+  name VARCHAR(255),
+  email VARCHAR(255) NOT NULL UNIQUE,
+  phone_number VARCHAR(255) NOT NULL,
+  password VARCHAR(255) NOT NULL,
+  line1 VARCHAR(255) NOT NULL,
+  line2 VARCHAR(255),
+  town VARCHAR(255) NOT NULL,
+  county VARCHAR(255),
+  postcode VARCHAR(255) NOT NULL
+);

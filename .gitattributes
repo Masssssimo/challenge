@@ -1,0 +1,33 @@
+# Default: let git auto-detect text files and normalize line endings on commit
+* text=auto
+
+# Shell / batch scripts: enforce platform-native endings
+/gradlew text eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Java / Gradle / Spring text files
+*.java text
+*.gradle text
+*.kts text
+*.yaml text
+*.yml text
+*.properties text
+*.sql text
+*.md text
+
+# Binary
+*.jar binary
+*.war binary
+*.class binary
+*.zip binary
+*.gz binary
+*.tar binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.mv.db binary

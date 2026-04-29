@@ -1,0 +1,33 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+spring:
+  application:
+    name: challenge
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: jdbc:h2:mem:eaglebankdb
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+
+management:
+  endpoints:
+    web:
+      base-path: /
+      exposure:
+        include: health
+      path-mapping:
+        health: health
+
+jwt:
+  secret: ${JWT_SECRET:3b7e1f9c6a2d4e8f9b1c3d5e7f9a1b3c4d6e8f0a2c4e6f8a1b3c5d7e9f1a3b5}
+  expiration: 3600000

@@ -1,0 +1,107 @@
+plugins {
+	id 'java'
+	id 'jacoco'
+	alias(libs.plugins.springBoot)
+	alias(libs.plugins.springDependencyManagement)
+	alias(libs.plugins.springdocOpenapi)
+}
+
+group = 'com.barclays'
+version = '0.0.1-SNAPSHOT'
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(25)
+	}
+}
+
+// springdoc-openapi-gradle-plugin's `forkedSpringBootRun` doesn't inherit the toolchain,
+// so it falls back to the Gradle daemon's JVM. Pin it explicitly.
+afterEvaluate {
+	tasks.findByName('forkedSpringBootRun')?.javaLauncher = javaToolchains.launcherFor(java.toolchain)
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	implementation libs.spring.boot.starter
+	implementation libs.spring.boot.starter.web
+	implementation libs.spring.boot.starter.actuator
+	implementation libs.spring.boot.starter.data.jpa
+	implementation libs.spring.boot.starter.security
+	implementation libs.h2
+	implementation libs.flyway.core
+
+	implementation libs.lombok
+	annotationProcessor libs.lombok
+
+	implementation libs.bundles.jjwt
+
+	implementation libs.springdoc.openapi.starter.webmvc.ui
+
+	testImplementation libs.spring.boot.starter.test
+	testImplementation libs.spring.security.test
+	testImplementation libs.spring.boot.testcontainers
+	testImplementation libs.testcontainers.junit.jupiter
+	testImplementation libs.testcontainers.postgresql
+	testRuntimeOnly libs.junit.platform.launcher
+	testRuntimeOnly libs.postgresql
+	testRuntimeOnly libs.flyway.database.postgresql
+}
+
+testing {
+	suites {
+		test {
+			useJUnitJupiter()
+			targets.all {
+				testTask.configure {
+					filter {
+						excludeTestsMatching 'com.barclays.challenge.integration.*'
+					}
+					testLogging {
+						events 'failed'
+						exceptionFormat 'full'
+						showCauses = true
+						showStackTraces = true
+					}
+				}
+			}
+		}
+	}
+}
+
+tasks.register('integrationTest', Test) {
+	description = 'Runs integration tests only.'
+	group = 'verification'
+	useJUnitPlatform()
+	testClassesDirs = sourceSets.test.output.classesDirs
+	classpath = sourceSets.test.runtimeClasspath
+	filter {
+		includeTestsMatching 'com.barclays.challenge.integration.*'
+	}
+	testLogging {
+		events 'failed'
+		exceptionFormat 'full'
+		showCauses = true
+		showStackTraces = true
+	}
+}
+
+// Merge unit + integration coverage into a single report.
+jacocoTestReport {
+	dependsOn tasks.named('test'), tasks.named('integrationTest')
+	executionData fileTree(layout.buildDirectory.dir('jacoco')).include('*.exec')
+	reports {
+		xml.required = true
+		html.required = true
+	}
+}
+
+// OpenAPI generation — boots the app, hits /v3/api-docs.yaml, writes openapi.yaml at the repo root
+openApi {
+	apiDocsUrl = 'http://localhost:8080/api/v3/api-docs.yaml'
+	outputDir = file('.')
+	outputFileName = 'openapi.yaml'
+}

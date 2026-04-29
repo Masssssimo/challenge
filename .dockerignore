@@ -1,0 +1,9 @@
+.git
+.gradle
+.idea
+*.iml
+build
+docs
+README.md
+openapi.yaml
+.github
